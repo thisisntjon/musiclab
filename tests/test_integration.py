@@ -60,6 +60,14 @@ class TestStudioIntegration(unittest.TestCase):
                 # whether in an .svg file or in script that draws SVG (the sheet in score_sheet.js).
                 # Any external image, script, stylesheet or link URL still fails below.
                 content = content.replace('xmlns="http://www.w3.org/2000/svg"', "")
+                if asset == static_dir / 'index.html':
+                    # Link-preview tags must name the app's own public origin in full. Browsers never
+                    # fetch <meta> content or rel="canonical", so only these exact tags are exempt.
+                    content = re.sub(
+                        r'<meta (?:property="og:(?:url|image)"|name="twitter:image") '
+                        r'content="https://musiclab\.simoneresearch\.com/[^"]*" />',
+                        "", content)
+                    content = content.replace('<link rel="canonical" href="https://musiclab.simoneresearch.com/" />', "")
                 self.assertFalse("http://" in content, f"External http:// URL found in {asset}")
                 self.assertFalse("https://" in content, f"External https:// URL found in {asset}")
 
@@ -75,7 +83,7 @@ class TestStudioIntegration(unittest.TestCase):
                 with urlopen(f"{base_url}/") as resp:
                     self.assertEqual(resp.status, 200)
                     html = resp.read().decode("utf-8")
-                    self.assertIn("<title>MusicLab</title>", html)
+                    self.assertIn("<title>MusicLab: play along with a band in your browser</title>", html)
                     self.assertIn('id="play-flow"', html)
 
                 with urlopen(f"{base_url}/static/ui/app.js") as resp:

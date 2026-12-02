@@ -24,7 +24,7 @@ def run_smoke_test() -> int:
         try:
             with urlopen(f"{base_url}/") as resp:
                 html = resp.read().decode("utf-8")
-            assert "<title>MusicLab</title>" in html and 'id="play-flow"' in html
+            assert "<title>MusicLab: play along with a band in your browser</title>" in html and 'id="play-flow"' in html
 
             with urlopen(f"{base_url}/api/songs/heavy_bass_110") as resp:
                 data = json.loads(resp.read().decode("utf-8"))
